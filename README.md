@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="logo_github.png" alt="Trombideo" width="180">
+</p>
+
 # Trombideo 🎬
 
 **Trombideo** = *trombinoscope* + *vidéo*.
 
-Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une vidéo : une grille d'images prises à des instants aléatoires, dont une vignette **2× plus grande** placée au hasard, le tout surmonté d'un bandeau-titre avec les métadonnées.
+Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une vidéo : une grille d'images prises à des instants aléatoires, dont une vignette **2× plus grande** (optionnelle) placée au hasard, le tout surmonté d'un bandeau-titre avec les métadonnées.
 
 ![Aperçu Trombideo](docs/exemple.png)
 
@@ -11,12 +15,16 @@ Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une vidé
 ## ✨ Fonctionnalités
 
 - Grille par défaut **4×6** : 20 vignettes + 1 grande vignette (bloc 2×2) placée **aléatoirement**
+- **Grande vignette désactivable** : mode grille uniforme en un clic
+- **Ratio de vignette au choix** : 16:9, 4:3 ou 1:1
 - Bandeau-titre : nom du fichier, durée, résolution, FPS, taille du fichier
 - **Horodatage HH:MM:SS** sous chaque vignette
 - Tirage aléatoire sur 90 % de la vidéo (5 % de début/fin exclus : écrans noirs, génériques), images triées dans l'ordre chronologique
 - Grille ajustable (lignes/colonnes) et **graine aléatoire** optionnelle pour reproduire un même tirage
+- **Dossier de sortie personnalisable** (vide = à côté de la vidéo)
+- **Filigrane optionnel** « Généré par Trombideo » sur le PNG
 - Interface graphique Tkinter **ou** mode glisser-déposer
-- Sortie : `<vidéo>_resume.png` à côté de la vidéo
+- Version et lien du projet affichés dans la fenêtre
 
 ## 🚀 Installation
 
@@ -34,7 +42,7 @@ pip install -r requirements.txt
 python trombideo.py
 ```
 
-Choisissez la vidéo, ajustez la grille si besoin, cliquez sur **Générer le trombinoscope PNG**.
+Choisissez la vidéo, ajustez la grille, le ratio et les options si besoin, cliquez sur **Générer le trombinoscope PNG**.
 
 ### Glisser-déposer
 
@@ -46,7 +54,7 @@ python trombideo.py mavideo.avi
 
 ## 🔧 Réglages avancés
 
-Les constantes en tête de `trombideo.py` permettent de changer la taille des vignettes (`CELL_W`, `CELL_H`), les couleurs (`BG`, `FG`, `ACCENT`), les marges, etc.
+Les constantes en tête de `trombideo.py` permettent de changer la taille des vignettes (`CELL_W`), les couleurs (`BG`, `FG`, `ACCENT`), les marges, etc.
 
 ## 📜 Licence
 
