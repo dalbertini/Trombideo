@@ -1,10 +1,8 @@
 # Trombideo 🎬
 
-**Trombideo** = *trombinoscope* + *vidéo*. 
+**Trombideo** = *trombinoscope* + *vidéo*.
 
-Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une vidéo : une grille d'images prises à des instants aléatoires, dont une vignette **2x plus grande** placée au hasard, le tout surmonté d'un bandeau-titre avec les métadonnées.
-
-![Aperçu Trombideo](docs/exemple.png)
+Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une vidéo : une grille d'images prises à des instants aléatoires, dont une vignette **2× plus grande** placée au hasard, le tout surmonté d'un bandeau-titre avec les métadonnées.
 
 ## ✨ Fonctionnalités
 
@@ -22,7 +20,7 @@ Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une vidé
 pip install -r requirements.txt
 ```
 
-(Pilgrim note : nécessite Python 3.8+, Tkinter inclus dans Python sous Windows)
+> Nécessite Python 3.8+ sous Windows (Tkinter est inclus dans Python).
 
 ## 📖 Utilisation
 
