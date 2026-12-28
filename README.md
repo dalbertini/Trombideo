@@ -4,6 +4,10 @@
 
 Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une vidéo : une grille d'images prises à des instants aléatoires, dont une vignette **2× plus grande** placée au hasard, le tout surmonté d'un bandeau-titre avec les métadonnées.
 
+![Aperçu Trombideo](docs/exemple.png)
+
+*Image d'exemple générée à partir d'une vidéo libre de droits de [Matthias Groeneveld sur Pixabay](https://pixabay.com/fr/videos/vue-a%C3%A9rienne-vue-plongeante-drone-370702/).*
+
 ## ✨ Fonctionnalités
 
 - Grille par défaut **4×6** : 20 vignettes + 1 grande vignette (bloc 2×2) placée **aléatoirement**
