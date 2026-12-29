@@ -479,6 +479,7 @@ def main():
 
     btn_gen = tk.Button(root, text="Générer le trombinoscope PNG",
                         command=run, bg="#2b6cb0", fg="white",
+                        disabledforeground="#a9c4e4",
                         padx=10, pady=6, state=tk.DISABLED)
     btn_gen.pack(pady=12)
     refresh_list()   # affiche le logo fantôme au démarrage
