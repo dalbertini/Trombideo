@@ -6,7 +6,7 @@
 
 **Trombideo** = *trombinoscope* + *vidéo*.
 
-Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une vidéo : une grille d'images prises à des instants aléatoires, dont une vignette **2× plus grande** (optionnelle) placée au hasard, le tout surmonté d'un bandeau-titre avec les métadonnées.
+Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une ou plusieurs vidéos : une grille d'images prises à des instants aléatoires, dont une vignette **2× plus grande** (optionnelle) placée au hasard, le tout surmonté d'un bandeau-titre avec les métadonnées.
 
 ![Aperçu Trombideo](docs/exemple.png)
 
@@ -14,16 +14,17 @@ Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une vidé
 
 ## ✨ Fonctionnalités
 
-- Grille par défaut **4×6** : 20 vignettes + 1 grande vignette (bloc 2×2) placée **aléatoirement**
-- **Grande vignette désactivable** : mode grille uniforme en un clic
+- **Mode batch** : liste de vidéos, glisser-déposer d'une ou plusieurs vidéos (ou d'un dossier entier) dans la fenêtre, ou sélection multiple via le bouton
+- Grille par défaut **4×6** : 20 vignettes + 1 grande vignette (bloc 2×2) placée **aléatoirement**, désactivable (grille uniforme)
 - **Ratio de vignette au choix** : 16:9, 4:3 ou 1:1
 - Bandeau-titre : nom du fichier, durée, résolution, FPS, taille du fichier
 - **Horodatage HH:MM:SS** sous chaque vignette
 - Tirage aléatoire sur 90 % de la vidéo (5 % de début/fin exclus : écrans noirs, génériques), images triées dans l'ordre chronologique
 - Grille ajustable (lignes/colonnes) et **graine aléatoire** optionnelle pour reproduire un même tirage
-- **Dossier de sortie personnalisable** (vide = à côté de la vidéo)
+- **Dossier de sortie personnalisable** (vide = à côté de chaque vidéo)
 - **Filigrane optionnel** « Généré par Trombideo » sur le PNG
-- Interface graphique Tkinter **ou** mode glisser-déposer
+- En cas d'erreur sur une vidéo (codec non supporté), le traitement continue et un récapitulatif liste les échecs
+- Interface graphique Tkinter **ou** glisser-déposer de vidéos sur le script
 - Version et lien du projet affichés dans la fenêtre
 
 ## 🚀 Installation
@@ -32,7 +33,7 @@ Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une vidé
 pip install -r requirements.txt
 ```
 
-> Nécessite Python 3.8+ sous Windows (Tkinter est inclus dans Python).
+> Nécessite Python 3.8+ sous Windows (Tkinter est inclus dans Python). Le glisser-déposer dans la fenêtre nécessite `tkinterdnd2` ; sans lui, le bouton « Ajouter des vidéos » fonctionne toujours.
 
 ## 📖 Utilisation
 
@@ -42,14 +43,14 @@ pip install -r requirements.txt
 python trombideo.py
 ```
 
-Choisissez la vidéo, ajustez la grille, le ratio et les options si besoin, cliquez sur **Générer le trombinoscope PNG**.
+Glissez vos vidéos dans la fenêtre (ou « Ajouter des vidéos »), ajustez la grille, le ratio et les options, cliquez sur **Générer le trombinoscope PNG**.
 
-### Glisser-déposer
+### Glisser-déposer sur le script
 
-Glissez une vidéo sur `trombideo.py` (ou passez-la en argument) :
+Glissez une ou plusieurs vidéos sur `trombideo.py` (ou passez-les en argument) :
 
 ```bash
-python trombideo.py mavideo.avi
+python trombideo.py video1.avi video2.mp4
 ```
 
 ## 🔧 Réglages avancés
