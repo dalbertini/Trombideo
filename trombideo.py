@@ -23,7 +23,7 @@ import sys
 import cv2
 from PIL import Image, ImageDraw, ImageFont
 
-__version__ = "1.3.0"
+__version__ = "1.3.1"
 APP_URL = "github.com/dalbertini/Trombideo"
 APP_URL_FULL = "https://github.com/dalbertini/Trombideo"
 
@@ -238,6 +238,27 @@ def compose_sheet(video_path, out_path, rows=ROWS, cols=COLS, ratio="16:9",
 
 
 # ----------------------------------------------------------------------
+# Logo fantôme (état vide de la zone de dépôt) : logo atténué à 40 %
+# ----------------------------------------------------------------------
+def load_ghost_logo(width=150, opacity=0.4):
+    """Renvoie le logo atténué (PIL RGBA) ou None si introuvable."""
+    try:
+        from PIL import Image
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "logo_github.png")
+        if not os.path.exists(path):
+            return None
+        img = Image.open(path).convert("RGBA")
+        r = width / img.width
+        img = img.resize((width, max(1, int(img.height * r))), Image.LANCZOS)
+        alpha = img.getchannel("A").point(lambda v: int(v * opacity))
+        img.putalpha(alpha)
+        return img
+    except Exception:
+        return None
+
+
+# ----------------------------------------------------------------------
 # Interface graphique Tkinter
 # ----------------------------------------------------------------------
 def main():
@@ -286,26 +307,48 @@ def main():
     listbox.pack(side="left", fill="both", expand=True)
     scrollbar.pack(side="right", fill="y")
 
+    # --- Logo fantôme + texte (état vide) --------------------------------
+    drop_hint = None
+    ghost_img = load_ghost_logo()
+    if ghost_img:
+        try:
+            from PIL import ImageTk
+            root._ghost = ImageTk.PhotoImage(ghost_img)
+            drop_hint = tk.Label(list_frame, image=root._ghost, bg="#26262e",
+                                 relief="flat")
+        except Exception:
+            drop_hint = None
+    drop_text = tk.Label(list_frame, text="Glissez vos vidéos ici (ou "
+                          "« Ajouter des vidéos »)", bg="#26262e",
+                         fg="#6a6a78", relief="flat")
+
     def refresh_list():
         listbox.delete(0, tk.END)
         for f in files:
             listbox.insert(tk.END, os.path.basename(f))
         btn_gen.config(state=tk.NORMAL if files else tk.DISABLED)
+        if files:
+            if drop_hint:
+                drop_hint.place_forget()
+            drop_text.place_forget()
+        else:
+            if drop_hint:
+                drop_hint.place(in_=listbox, relx=0.5, rely=0.42,
+                                anchor="center")
+            drop_text.place(in_=listbox, relx=0.5, rely=0.82,
+                            anchor="center")
 
     def add_videos(paths):
-        added = 0
         for p in paths:
             if os.path.isfile(p) and p.lower().endswith(VIDEO_EXTS) \
                     and p not in files:
                 files.append(p)
-                added += 1
             elif os.path.isdir(p):
                 for name in sorted(os.listdir(p)):
                     q = os.path.join(p, name)
                     if os.path.isfile(q) and q.lower().endswith(VIDEO_EXTS) \
                             and q not in files:
                         files.append(q)
-                        added += 1
         refresh_list()
         status.config(text=f"{len(files)} vidéo(s) dans la liste"
                            + ("" if dnd_ok else
@@ -382,9 +425,9 @@ def main():
               command=lambda: out_var.set(
                   filedialog.askdirectory())).pack(side="left")
 
-    status = tk.Label(root, text="Glissez des vidéos ici"
-                      if dnd_ok else "Ajoutez des vidéos (glisser-déposer "
-                      "désactivé : pip install tkinterdnd2)", **style)
+    status = tk.Label(root, text="Prêt" if dnd_ok else
+                      "Prêt · glisser-déposer désactivé : pip install "
+                      "tkinterdnd2", **style)
     status.pack(fill="x", padx=16)
     bar = ttk.Progressbar(root, mode="determinate")
     bar.pack(fill="x", padx=16, pady=4)
@@ -438,6 +481,7 @@ def main():
                         command=run, bg="#2b6cb0", fg="white",
                         padx=10, pady=6, state=tk.DISABLED)
     btn_gen.pack(pady=12)
+    refresh_list()   # affiche le logo fantôme au démarrage
 
     footer = tk.Label(root, text=f"Trombideo v{__version__} · {APP_URL}",
                       bg="#1c1c22", fg="#6a9ce0", cursor="hand2")
