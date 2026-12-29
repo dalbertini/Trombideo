@@ -12,6 +12,12 @@ Petit utilitaire Python (Windows) qui génère un PNG « résumé » d'une ou pl
 
 *Image d'exemple générée à partir d'une vidéo libre de droits de [Matthias Groeneveld sur Pixabay](https://pixabay.com/fr/videos/vue-a%C3%A9rienne-vue-plongeante-drone-370702/).*
 
+## 🖥️ L'interface
+
+Fenêtre sombre et épurée : zone de dépôt avec le logo en filigrane tant qu'aucune vidéo n'est chargée, puis options de grille, ratio, filigrane et dossier de sortie.
+
+![Interface Trombideo](docs/interface.png)
+
 ## ✨ Fonctionnalités
 
 - **Mode batch** : liste de vidéos, glisser-déposer d'une ou plusieurs vidéos (ou d'un dossier entier) dans la fenêtre, ou sélection multiple via le bouton
