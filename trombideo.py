@@ -16,6 +16,7 @@ Dépendances : pip install pillow opencv-python tkinterdnd2
 Usage       : python trombideo.py  (ou glisser-déposer des vidéos)
 """
 
+import json
 import os
 import random
 import sys
@@ -23,7 +24,7 @@ import sys
 import cv2
 from PIL import Image, ImageDraw, ImageFont
 
-__version__ = "1.3.1"
+__version__ = "1.4.0"
 APP_URL = "github.com/dalbertini/Trombideo"
 APP_URL_FULL = "https://github.com/dalbertini/Trombideo"
 
@@ -238,14 +239,42 @@ def compose_sheet(video_path, out_path, rows=ROWS, cols=COLS, ratio="16:9",
 
 
 # ----------------------------------------------------------------------
+# Dossier de l'application (script OU exe PyInstaller) + réglages
+# ----------------------------------------------------------------------
+def app_dir():
+    """Dossier du script, ou de l'exe si compilé avec PyInstaller."""
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+SETTINGS_FILE = os.path.join(app_dir(), "trombideo_settings.json")
+
+
+def load_settings():
+    try:
+        with open(SETTINGS_FILE, encoding="utf-8") as fh:
+            return json.load(fh)
+    except Exception:
+        return {}
+
+
+def save_settings(settings):
+    try:
+        with open(SETTINGS_FILE, "w", encoding="utf-8") as fh:
+            json.dump(settings, fh, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+
+# ----------------------------------------------------------------------
 # Logo fantôme (état vide de la zone de dépôt) : logo atténué à 40 %
 # ----------------------------------------------------------------------
 def load_ghost_logo(width=150, opacity=0.4):
     """Renvoie le logo atténué (PIL RGBA) ou None si introuvable."""
     try:
         from PIL import Image
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                            "logo_github.png")
+        path = os.path.join(app_dir(), "logo_github.png")
         if not os.path.exists(path):
             return None
         img = Image.open(path).convert("RGBA")
@@ -256,6 +285,45 @@ def load_ghost_logo(width=150, opacity=0.4):
         return img
     except Exception:
         return None
+
+
+# ----------------------------------------------------------------------
+# Info-bulle (chemin complet au survol de la liste)
+# ----------------------------------------------------------------------
+class Tooltip:
+    """Petite info-bulle attachée à un widget, texte fourni par une fonction."""
+
+    def __init__(self, widget, text_func):
+        import tkinter as tk
+        self.tk = tk
+        self.widget = widget
+        self.text_func = text_func
+        self.tip = None
+        widget.bind("<Enter>", self._motion)
+        widget.bind("<Leave>", self._leave)
+        widget.bind("<Motion>", self._motion)
+
+    def _motion(self, event):
+        txt = self.text_func(event)
+        if not txt:
+            self._leave()
+            return
+        if self.tip is None:
+            self.tip = self.tk.Toplevel(self.widget)
+            self.tip.overrideredirect(True)
+            self.tip.attributes("-topmost", True)
+            self.label = self.tk.Label(self.tip, text=txt, bg="#101014",
+                                       fg="#ebebf0", padx=8, pady=4,
+                                       relief="solid", borderwidth=1)
+            self.label.pack()
+        else:
+            self.label.config(text=txt)
+        self.tip.geometry(f"+{event.x_root + 12}+{event.y_root + 18}")
+
+    def _leave(self, event=None):
+        if self.tip:
+            self.tip.destroy()
+            self.tip = None
 
 
 # ----------------------------------------------------------------------
@@ -307,8 +375,23 @@ def main():
     listbox.pack(side="left", fill="both", expand=True)
     scrollbar.pack(side="right", fill="y")
 
+    # info-bulle : chemin complet, uniquement sur la ligne survolée
+    def hovered_path(event):
+        idx = listbox.nearest(event.y)
+        if idx < 0 or idx >= len(files):
+            return None
+        bbox = listbox.bbox(idx)          # (x, y, w, h) de la ligne visible
+        if not bbox:
+            return None
+        by, bh = bbox[1], bbox[3]
+        if not (by <= event.y <= by + bh):
+            return None                  # curseur dans la zone vide
+        return files[idx]
+
+    Tooltip(listbox, hovered_path)
+
     # --- Logo fantôme + texte (état vide) --------------------------------
-    drop_hint = None
+    drop_hint = drop_text = None
     ghost_img = load_ghost_logo()
     if ghost_img:
         try:
@@ -339,16 +422,19 @@ def main():
                             anchor="center")
 
     def add_videos(paths):
+        added = 0
         for p in paths:
             if os.path.isfile(p) and p.lower().endswith(VIDEO_EXTS) \
                     and p not in files:
                 files.append(p)
+                added += 1
             elif os.path.isdir(p):
                 for name in sorted(os.listdir(p)):
                     q = os.path.join(p, name)
                     if os.path.isfile(q) and q.lower().endswith(VIDEO_EXTS) \
                             and q not in files:
                         files.append(q)
+                        added += 1
         refresh_list()
         status.config(text=f"{len(files)} vidéo(s) dans la liste"
                            + ("" if dnd_ok else
@@ -361,6 +447,13 @@ def main():
                   filetypes=[("Vidéos", " ".join("*" + e for e in VIDEO_EXTS)),
                              ("Tous les fichiers", "*.*")]))
               ).pack(side="left")
+    def remove_selected():
+        for i in reversed(listbox.curselection()):
+            del files[i]
+        refresh_list()
+
+    tk.Button(btn_frame, text="Retirer",
+              command=remove_selected).pack(side="left", padx=8)
     tk.Button(btn_frame, text="Vider",
               command=lambda: (files.clear(), refresh_list())
               ).pack(side="left", padx=8)
@@ -425,6 +518,31 @@ def main():
               command=lambda: out_var.set(
                   filedialog.askdirectory())).pack(side="left")
 
+    # --- Réglages mémorisés (chargement / sauvegarde) ---------------------
+    saved = load_settings()
+    if saved:
+        try:
+            cols_var.set(saved.get("cols", COLS))
+            rows_var.set(saved.get("rows", ROWS))
+            ratio_var.set(saved.get("ratio", "16:9"))
+            big_var.set(saved.get("big", True))
+            wm_var.set(saved.get("watermark", True))
+            out_var.set(saved.get("out_dir", ""))
+        except Exception:
+            pass
+
+    def save_current_settings():
+        save_settings({"cols": cols_var.get(), "rows": rows_var.get(),
+                       "ratio": ratio_var.get(), "big": big_var.get(),
+                       "watermark": wm_var.get(),
+                       "out_dir": out_var.get()})
+
+    def on_close():
+        save_current_settings()
+        root.destroy()
+
+    root.protocol("WM_DELETE_WINDOW", on_close)
+
     status = tk.Label(root, text="Prêt" if dnd_ok else
                       "Prêt · glisser-déposer désactivé : pip install "
                       "tkinterdnd2", **style)
@@ -467,6 +585,10 @@ def main():
                 done.append(out)
             except Exception as e:
                 errors.append(f"{os.path.basename(video)} : {e}")
+        save_current_settings()
+        if done:
+            last_png[0] = done[-1]
+            btn_open.config(state=tk.NORMAL)
         status.config(text=f"Terminé ✓  ({len(done)} PNG créé(s), "
                            f"{len(errors)} échec(s))")
         msg = f"{len(done)} trombinoscope(s) créé(s)."
@@ -477,11 +599,26 @@ def main():
         elif errors:
             messagebox.showerror("Erreurs", msg)
 
-    btn_gen = tk.Button(root, text="Générer le trombinoscope PNG",
+    gen_frame = tk.Frame(root, **fstyle)
+    gen_frame.pack(pady=12)
+    btn_gen = tk.Button(gen_frame, text="Générer le trombinoscope PNG",
                         command=run, bg="#2b6cb0", fg="white",
                         disabledforeground="#a9c4e4",
                         padx=10, pady=6, state=tk.DISABLED)
-    btn_gen.pack(pady=12)
+    btn_gen.pack(side="left")
+
+    # bouton « Ouvrir le PNG » : activé après une génération réussie
+    last_png = [None]
+
+    def open_last_png():
+        if last_png[0] and os.path.exists(last_png[0]):
+            os.startfile(last_png[0])   # Windows
+
+    btn_open = tk.Button(gen_frame, text="Ouvrir le PNG",
+                         command=open_last_png, bg="#2f6f9e", fg="white",
+                         disabledforeground="#6a7a92",
+                         padx=10, pady=6, state=tk.DISABLED)
+    btn_open.pack(side="left", padx=10)
     refresh_list()   # affiche le logo fantôme au démarrage
 
     footer = tk.Label(root, text=f"Trombideo v{__version__} · {APP_URL}",
